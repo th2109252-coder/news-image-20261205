@@ -184,39 +184,39 @@ def draw_section(draw, x, y, width, name, first_number, stories):
     num_f = font("DejaVuSans-Bold.ttf", 12)
     meta_f = font("DejaVuSans.ttf", 11)
     pill_f = font("DejaVuSans-Bold.ttf", 9)
-    row_h = 32
+    row_h = 33
     for i, (headline, source, status) in enumerate(stories):
         number = first_number + i
-        draw.text((x + 2, y + 3), f"{number:02d}", font=num_f, fill=MUTED)
+        draw.text((x + 2, y + 2), f"{number:02d}", font=num_f, fill=MUTED)
         title_f = fit_font(draw, headline, width - 36)
-        draw.text((x + 30, y + 2), headline, font=title_f, fill=INK)
+        draw.text((x + 30, y + 1), headline, font=title_f, fill=INK)
         meta = f"{source} · 5 Dec 2026"
-        draw.text((x + 30, y + 18), meta, font=meta_f, fill=MUTED)
+        draw.text((x + 30, y + 19), meta, font=meta_f, fill=MUTED)
         pill_w = text_width(draw, status, pill_f) + 14
         px = x + width - pill_w
-        draw.rounded_rectangle([px, y + 16, px + pill_w, y + 30],
+        draw.rounded_rectangle([px, y + 18, px + pill_w, y + 32],
                                radius=7, fill=STATUS_COLOURS[status])
-        draw.text((px + 7, y + 18), status, font=pill_f,
+        draw.text((px + 7, y + 20), status, font=pill_f,
                   fill=(255, 255, 255))
         y += row_h
         if i < len(stories) - 1:
-            draw.line([x + 30, y - 1, x + width, y - 1], fill=RULE, width=1)
+            draw.line([x + 30, y - 1, px - 6, y - 1], fill=RULE, width=1)
     return y
 
 
 def draw_market_snapshot(draw, x, y, width):
-    box_h = 80
+    box_h = 72
     draw.rounded_rectangle([x, y, x + width, y + box_h], radius=8,
                            fill=(240, 234, 222), outline=RULE, width=1)
     head_f = font("DejaVuSans-Bold.ttf", 11)
-    draw.text((x + 10, y + 6), "MARKETS · CLOSE 5 DEC 2026 · SOURCE: HORIZON",
+    draw.text((x + 10, y + 5), "MARKETS · CLOSE 5 DEC 2026 · SOURCE: HORIZON",
               font=head_f, fill=INK)
     cell_f = font("DejaVuSans.ttf", 11)
     cell_b = font("DejaVuSans-Bold.ttf", 11)
     col_w = width // 4
     for idx, (name, value, change) in enumerate(MARKET_SNAPSHOT):
         cx = x + 10 + (idx % 4) * col_w
-        cy = y + 24 + (idx // 4) * 28
+        cy = y + 21 + (idx // 4) * 25
         up = change.startswith("+")
         colour = (46, 125, 50) if up else (176, 42, 30)
         draw.text((cx, cy), name, font=cell_b, fill=INK)
@@ -239,9 +239,9 @@ def main():
     img = Image.new("RGB", (SIZE, SIZE), PAPER)
     draw = ImageDraw.Draw(img)
     draw_header(draw)
-    draw_legend(draw, 114)
+    draw_legend(draw, 112)
 
-    body_top = 142
+    body_top = 140
     col_w = 472
     left_x = 28
     right_x = 28 + col_w + 24
