@@ -14,6 +14,8 @@ Run:  python3 main.py   ->  writes entry.png next to this file.
 
 from PIL import Image, ImageDraw, ImageFont
 
+import os
+
 # --------------------------------------------------------------------------
 # Story data: (headline, source, status). All items dated 5 December 2026.
 # --------------------------------------------------------------------------
@@ -114,11 +116,26 @@ SECTION_COLOURS = {
     "CLIMATE · HEALTH · SCIENCE · SPORT": (120, 84, 20),
 }
 
-FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Fonts ship with the repository (fonts/) so the render is identical on any
+# machine; fall back to a system DejaVu install, then to Pillow's default.
+FONT_CANDIDATES = [
+    os.path.join(SCRIPT_DIR, "fonts"),
+    "/usr/share/fonts/truetype/dejavu",
+    "/usr/share/fonts/TTF",
+]
 
 
 def font(name, size):
-    return ImageFont.truetype(FONT_DIR + name, size)
+    for folder in FONT_CANDIDATES:
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    return ImageFont.load_default(size)
 
 
 def text_width(draw, text, fnt):
@@ -259,7 +276,13 @@ def main():
     draw_market_snapshot(draw, right_x, y + 8, col_w)
 
     draw_footer(draw)
-    img.save("entry.png")
+    # The grader runs this file from / with the repository read-only and a
+    # writable output directory named by MAKEFUN_OUTPUT_DIR; locally the
+    # image lands next to the script.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or SCRIPT_DIR
+    out_path = os.path.join(out_dir, "entry.png")
+    img.save(out_path)
+    os.chmod(out_path, 0o644)
     total = (len(CONFLICT_AND_WORLD) + len(POLITICS_AND_JUSTICE)
              + len(ECONOMY_AND_MARKETS) + len(CLIMATE_HEALTH_SCIENCE_SPORT))
     print(f"entry.png written: {total} stories, {SIZE}x{SIZE}")
